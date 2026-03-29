@@ -1,7 +1,13 @@
 const  Listing = require("../models/listing");
 const mbxGeocoding = require('@mapbox/mapbox-sdk/services/geocoding');
+console.log("MAP TOKEN:", process.env.MAP_TOKEN);
 const mapToken = process.env.MAP_TOKEN;
-const geocodingClient = mbxGeocoding({ accessToken: mapToken });
+// const geocodingClient = mbxGeocoding({ accessToken: mapToken });
+// const geocodingClient = mbxGeocoding({ accessToken: process.env.MAP_TOKEN });
+const geocodingClient = mbxGeocoding({
+  accessToken: process.env.MAP_TOKEN,
+  apiKey: process.env.MAP_TOKEN   // 👈 ADD THIS
+});
 
 module.exports.index = async (req, res) => {
     const allListings = await Listing.find({});
@@ -44,12 +50,28 @@ module.exports.showListing = async (req, res) => {
 };
 
 module.exports.createListing = async(req, res, next) => {
-    let response = await geocodingClient
-    .forwardGeocode({
-    query: req.body.listing.location,
-    limit: 1,
-    })
-  .send()
+
+//     if (!req.user) {
+//     req.flash("error", "You must be logged in!");
+//     return res.redirect("/login");
+// }
+
+if (!req.isAuthenticated()) {
+    req.flash("error", "You must be logged in!");
+    return res.redirect("/login");
+}
+
+//     let response = await geocodingClient
+//     .forwardGeocode({
+//     query: req.body.listing.location,
+//     limit: 1,
+//     })
+//   .send()
+const newListing = new Listing(req.body.listing);
+newListing.geometry = {
+    type: "Point",
+    coordinates: [0, 0],   // dummy
+};
 
 //   if (!response.body.features.length) {
 //     req.flash("error", "Invalid location entered!");
@@ -59,11 +81,15 @@ module.exports.createListing = async(req, res, next) => {
     let url = req.file.path;
     let filename = req.file.filename;
 
-    const newListing = new Listing(req.body.listing);
+    
     newListing.owner = req.user._id;
     newListing.image = { url, filename };
 
-    newListing.geometry = response.body.features[0].geometry;
+    // newListing.geometry = response.body.features[0].geometry;
+    newListing.geometry = {
+    type: "Point",
+    coordinates: [0, 0],
+};
 
     await newListing.save();
     req.flash("success", "New Listings Created!");

@@ -11,8 +11,8 @@ body{
 
 .navbar{
     height: 5rem;
-    /* background-color: white; */
-    background-color: #ff767f;
+    background-color: white;
+    /* background-color: #ff767f; */
 }
 
 .fa-compass {
