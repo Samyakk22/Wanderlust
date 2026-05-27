@@ -1,10 +1,7 @@
 <% layout("layouts/boilerplate") %>
 
-<div class="row mt-3">
-    <div class="alert alert-danger col-6 offset-3" role="alert">
-        <!-- <svg class="bi flex-shrink-0 me-2" role="img" aria-label="Danger:"><use xlink:href="#exclamation-triangle-fill"/></svg> -->
-        
-            <p class="alert-heading"><%= message %></p>
-        
-    </div>
+<div style="max-width:560px;margin:48px auto;padding:32px;background:#fff;border-radius:20px;box-shadow:var(--wl-shadow-card);text-align:center;">
+  <h1 class="wl-page-title" style="font-size:1.5rem;">Something went wrong</h1>
+  <p style="color:var(--wl-muted);margin-top:12px;"><%= message %></p>
+  <a href="/listings" class="wl-btn-primary" style="width:auto;margin-top:24px;text-decoration:none;display:inline-flex;">Go home</a>
 </div>

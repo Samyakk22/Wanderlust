@@ -1,60 +1,114 @@
 <% layout("layouts/boilerplate") %>
-<div class="row mt-3">
-    <div class="col-8 offset-2">
 
-   
-<!-- <body> -->
-    <h3>Edit your Listing</h3>
+<div class="wl-form-page">
+  <div class="wl-form-card">
+    <h1 class="wl-page-title wl-mb-3" style="margin-bottom:8px;">Edit listing</h1>
+    <p style="color:var(--wl-muted);margin-bottom:28px;">Update details for <%= listing.title %>.</p>
+
     <form method="POST" action="/listings/<%= listing._id %>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
-        
-        <div class="mb-3">
-            <label for="title" class="form-label">Title</label>
-            <input name="listing[title]" value="<%= listing.title %>" type="text" class="form-control" required/>
-            <div class="valid-feedback">Title looks good!</div>
+      <div class="wl-form-section">
+        <h2 class="wl-form-section__title">🏷️ Category</h2>
+        <div class="wl-category-grid">
+          <% for (const f of categoryFilters) { %>
+          <label class="wl-cat-option">
+            <input type="radio" name="listing[category]" value="<%= f.key %>" <%= (listing.category || 'Trending') === f.key ? 'checked' : '' %> />
+            <span class="wl-cat-option__box">
+              <i class="<%= f.icon %>" aria-hidden="true"></i>
+              <%= f.key %>
+            </span>
+          </label>
+          <% } %>
         </div>
-        
-       <div class="mb-3">
-         <label for="Description" class="form-label">Description</label>
-         <textarea name="listing[description]" class="form-control" required><%= listing.description %></textarea>
-         <div class="invalid-feedback">Please enter a short description</div>
-       </div>
+      </div>
 
-       <div class="mb-3"> 
-        Original Listing Image <br>
-        <img src="<%= originalImageUrl %>" style="height:100px; width:250px; object-fit:cover;" />
-       </div>
-       
-        <div class="mb-3">
-            <label for="Image Link" class="form-label">Upload New Image</label>
-            <input name="image"  type="file" class="form-control"/>
-            <div class="valid-feedback">Image link should be valid</div>
+      <div class="wl-form-section">
+        <h2 class="wl-form-section__title">📝 Basics</h2>
+        <div class="wl-mb-3">
+          <label class="wl-label" for="title">Title <span class="req">*</span></label>
+          <input class="wl-input" id="title" name="listing[title]" value="<%= listing.title %>" type="text" required />
+          <div class="invalid-feedback">Please enter a title.</div>
         </div>
-        
-        <div class="row">
-        
-        <div class="mb-3 col-md-4">
-            <label for="Price" class="form-label">Price</label>
-            <input name="listing[price]" value="<%= listing.price %>" type="number" class="form-control" required/>
-            <div class="invalid-feedback">Price should be valid</div>
+        <div class="wl-mb-3">
+          <label class="wl-label" for="description">Description <span class="req">*</span></label>
+          <textarea class="wl-textarea" id="description" name="listing[description]" required><%= listing.description %></textarea>
+          <div class="invalid-feedback">Please enter a description.</div>
         </div>
-        
-        <div class="mb-3 col-md-8">
-            <label for="Country" class="form-label">Country</label>
-            <input name="listing[country]" value="<%= listing.country %>" type="text" class="form-control" required/>
-            <div class="valid-feedback">country should be valid</div>
-        </div>
-        </div>
-       
-        <div class="mb-3">
-             <label for="Location" class="form-label">Location</label>
-            <input name="listing[location]" value="<%= listing.location %>" type="text" class="form-control" required/>
-            <div class="valid-feedback">Location should be valid</div>
-        </div>
+      </div>
 
-        <button class="btn btn-dark edit-btn mt-3">Edit</button>
+      <div class="wl-form-section">
+        <h2 class="wl-form-section__title">📷 Listing image</h2>
+        <div class="wl-mb-3">
+          <p style="font-size:0.9rem;color:var(--wl-muted);">Current image</p>
+          <img src="<%= originalImageUrl %>" alt="" style="max-width:100%;max-height:180px;border-radius:12px;object-fit:cover;" />
+        </div>
+        <div class="wl-mb-3">
+          <label class="wl-label" for="image">Upload new image <small style="font-weight:400;color:var(--wl-muted);">optional</small></label>
+          <input class="wl-input" id="image" name="image" type="file" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="wl-form-section">
+        <h2 class="wl-form-section__title">💰 Pricing &amp; location</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" class="wl-mb-3">
+          <div>
+            <label class="wl-label" for="price">Price per night (₹) <span class="req">*</span></label>
+            <input class="wl-input" id="price" name="listing[price]" value="<%= listing.price %>" type="number" min="0" step="1" required />
+          </div>
+          <div>
+            <label class="wl-label" for="originalPrice">Original price (₹) <small style="font-weight:400;color:var(--wl-muted);">optional</small></label>
+            <input class="wl-input" id="originalPrice" name="listing[originalPrice]" value="<%= listing.originalPrice != null ? listing.originalPrice : '' %>" type="number" min="0" step="1" />
+          </div>
+        </div>
+        <div class="wl-mb-3">
+          <label class="wl-label" for="country">Country <span class="req">*</span></label>
+          <input class="wl-input" id="country" name="listing[country]" value="<%= listing.country %>" type="text" required />
+        </div>
+        <div class="wl-mb-3">
+          <label class="wl-label" for="location">Location / city <span class="req">*</span></label>
+          <input class="wl-input" id="location" name="listing[location]" value="<%= listing.location %>" type="text" required />
+        </div>
+      </div>
+
+      <div class="wl-form-section">
+        <h2 class="wl-form-section__title">👥 Capacity</h2>
+        <div class="wl-counter-row">
+          <div class="wl-counter" data-wl-counter data-min="1" data-max="16">
+            <div class="wl-counter__icon"><i class="fa-solid fa-user-group"></i></div>
+            <div class="wl-counter__label">Guests</div>
+            <div class="wl-counter__ctrl">
+              <button type="button" class="wl-counter__btn" data-wl-counter-minus>−</button>
+              <span class="wl-counter__val" data-wl-counter-val><%= listing.guests != null ? listing.guests : 2 %></span>
+              <button type="button" class="wl-counter__btn" data-wl-counter-plus>+</button>
+            </div>
+            <input type="hidden" name="listing[guests]" value="<%= listing.guests != null ? listing.guests : 2 %>" />
+          </div>
+          <div class="wl-counter" data-wl-counter data-min="1" data-max="20">
+            <div class="wl-counter__icon"><i class="fa-solid fa-bed"></i></div>
+            <div class="wl-counter__label">Bedrooms</div>
+            <div class="wl-counter__ctrl">
+              <button type="button" class="wl-counter__btn" data-wl-counter-minus>−</button>
+              <span class="wl-counter__val" data-wl-counter-val><%= listing.bedrooms != null ? listing.bedrooms : 1 %></span>
+              <button type="button" class="wl-counter__btn" data-wl-counter-plus>+</button>
+            </div>
+            <input type="hidden" name="listing[bedrooms]" value="<%= listing.bedrooms != null ? listing.bedrooms : 1 %>" />
+          </div>
+          <div class="wl-counter" data-wl-counter data-min="1" data-max="20">
+            <div class="wl-counter__icon"><i class="fa-solid fa-shower"></i></div>
+            <div class="wl-counter__label">Bathrooms</div>
+            <div class="wl-counter__ctrl">
+              <button type="button" class="wl-counter__btn" data-wl-counter-minus>−</button>
+              <span class="wl-counter__val" data-wl-counter-val><%= listing.bathrooms != null ? listing.bathrooms : 1 %></span>
+              <button type="button" class="wl-counter__btn" data-wl-counter-plus>+</button>
+            </div>
+            <input type="hidden" name="listing[bathrooms]" value="<%= listing.bathrooms != null ? listing.bathrooms : 1 %>" />
+          </div>
+        </div>
+      </div>
+
+      <div class="wl-form-actions">
+        <a href="/listings/<%= listing._id %>" class="wl-btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">Cancel</a>
+        <button type="submit" class="wl-btn-primary" style="width:auto;padding:12px 28px;">Save changes</button>
+      </div>
     </form>
-<!-- </body> -->
- </div>
+  </div>
 </div>
-<script src="/js/script.js"></script>
-

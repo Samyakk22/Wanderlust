@@ -1,51 +1,116 @@
-<% layout("/layouts/boilerplate") %>
-<div class="row mt-3">
-    <div class="col-8 offset-2">
-<body>
-    <br/><br/>
-    <h3>Create a New Listing</h3>
+<% layout("layouts/boilerplate") %>
+
+<div class="wl-form-page">
+  <div class="wl-form-card">
+    <h1 class="wl-page-title wl-mb-3" style="margin-bottom:8px;">Create a new listing</h1>
+    <p style="color:var(--wl-muted);margin-bottom:28px;">Tell travelers about your place.</p>
+
     <form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
-        <div class="mb-3">
-        <label for="title" class="form-label">Title</label>
-        <input name="listing[title]"placeholder="Add a catchy title" type="text"  class="form-control" required/>
-        <div class="valid-feedback">Title looks good!</div>
+      <div class="wl-form-section">
+        <h2 class="wl-form-section__title">🏷️ Category</h2>
+        <div class="wl-category-grid">
+          <% for (const f of categoryFilters) { %>
+          <label class="wl-cat-option">
+            <input type="radio" name="listing[category]" value="<%= f.key %>" <%= f.key === 'Trending' ? 'checked' : '' %> />
+            <span class="wl-cat-option__box">
+              <i class="<%= f.icon %>" aria-hidden="true"></i>
+              <%= f.key %>
+            </span>
+          </label>
+          <% } %>
         </div>
-        
-        <div class="mb-3">
-         <label for="description" class="form-label">Description</label>
-        <textarea name="listing[description]" class="form-control" required></textarea>
-        <div class="invalid-feedback">Please enter a short description</div>
-        </div>
+      </div>
 
-         <div class="mb-3">
-             <label for="image" class="form-label">Upload listing Image</label>
-             <input name="image" type="file" class="form-control" required/>
-         </div>
+      <div class="wl-form-section">
+        <h2 class="wl-form-section__title">📝 Basics</h2>
+        <div class="wl-mb-3">
+          <label class="wl-label" for="title">Title <span class="req">*</span></label>
+          <input class="wl-input" id="title" name="listing[title]" placeholder="Add a catchy title" type="text" required />
+          <div class="valid-feedback">Looks good.</div>
+          <div class="invalid-feedback">Please enter a title.</div>
+        </div>
+        <div class="wl-mb-3">
+          <label class="wl-label" for="description">Description <span class="req">*</span></label>
+          <textarea class="wl-textarea" id="description" name="listing[description]" required></textarea>
+          <div class="invalid-feedback">Please enter a description.</div>
+        </div>
+      </div>
 
-       <div class="row">
-       <div class="mb-3 col-md-4">
-        <label for="price" class="form-label">Price</label>
-        <input name="listing[price]" placeholder="1200" type="number" class="form-control" required/>
-        <div class="invalid-feedback">Price should be valid</div>
+      <div class="wl-form-section">
+        <h2 class="wl-form-section__title">📷 Listing image</h2>
+        <div class="wl-mb-3">
+          <label class="wl-label" for="image">Upload image <span class="req">*</span></label>
+          <input class="wl-input" id="image" name="image" type="file" accept="image/*" required />
+          <div class="invalid-feedback">Please choose an image.</div>
+        </div>
+      </div>
 
-       </div>
-        
-        <div class="mb-3 col-md-8">
-            <label for="country" class="form-label">Country</label>
-            <input name="listing[country]" placeholder="India" type="text" class="form-control" required/>
-            <div class="valid-feedback">country should be valid</div>
+      <div class="wl-form-section">
+        <h2 class="wl-form-section__title">💰 Pricing &amp; location</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" class="wl-mb-3">
+          <div>
+            <label class="wl-label" for="price">Price per night (₹) <span class="req">*</span></label>
+            <input class="wl-input" id="price" name="listing[price]" placeholder="1200" type="number" min="0" step="1" required />
+            <div class="invalid-feedback">Enter a valid price.</div>
+          </div>
+          <div>
+            <label class="wl-label" for="originalPrice">Original price (₹) <small style="font-weight:400;color:var(--wl-muted);">optional</small></label>
+            <input class="wl-input" id="originalPrice" name="listing[originalPrice]" placeholder="Strikethrough display" type="number" min="0" step="1" />
+          </div>
         </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" class="wl-mb-3">
+          <div>
+            <label class="wl-label" for="country">Country <span class="req">*</span></label>
+            <input class="wl-input" id="country" name="listing[country]" placeholder="India" type="text" required />
+          </div>
+          <div></div>
         </div>
-       
-        <div class="mb-3">
-            <label for="location" class="form-label">Location</label>
-            <input name="listing[location]" placeholder="jaipur, Rajasthan" type="text"class="form-control" required/>
-            <div class="valid-feedback">Location should be valid</div>
+        <div class="wl-mb-3">
+          <label class="wl-label" for="location">Location / city <span class="req">*</span></label>
+          <input class="wl-input" id="location" name="listing[location]" placeholder="Jaipur, Rajasthan" type="text" required />
         </div>
-       
-        <button class="btn btn-dark add-btn mt-3">Add</button>
-        
+      </div>
+
+      <div class="wl-form-section">
+        <h2 class="wl-form-section__title">👥 Capacity</h2>
+        <div class="wl-counter-row">
+          <div class="wl-counter" data-wl-counter data-min="1" data-max="16">
+            <div class="wl-counter__icon"><i class="fa-solid fa-user-group"></i></div>
+            <div class="wl-counter__label">Guests</div>
+            <div class="wl-counter__ctrl">
+              <button type="button" class="wl-counter__btn" data-wl-counter-minus aria-label="Decrease guests">−</button>
+              <span class="wl-counter__val" data-wl-counter-val>2</span>
+              <button type="button" class="wl-counter__btn" data-wl-counter-plus aria-label="Increase guests">+</button>
+            </div>
+            <input type="hidden" name="listing[guests]" value="2" />
+          </div>
+          <div class="wl-counter" data-wl-counter data-min="1" data-max="20">
+            <div class="wl-counter__icon"><i class="fa-solid fa-bed"></i></div>
+            <div class="wl-counter__label">Bedrooms</div>
+            <div class="wl-counter__ctrl">
+              <button type="button" class="wl-counter__btn" data-wl-counter-minus aria-label="Decrease bedrooms">−</button>
+              <span class="wl-counter__val" data-wl-counter-val>1</span>
+              <button type="button" class="wl-counter__btn" data-wl-counter-plus aria-label="Increase bedrooms">+</button>
+            </div>
+            <input type="hidden" name="listing[bedrooms]" value="1" />
+          </div>
+          <div class="wl-counter" data-wl-counter data-min="1" data-max="20">
+            <div class="wl-counter__icon"><i class="fa-solid fa-shower"></i></div>
+            <div class="wl-counter__label">Bathrooms</div>
+            <div class="wl-counter__ctrl">
+              <button type="button" class="wl-counter__btn" data-wl-counter-minus aria-label="Decrease bathrooms">−</button>
+              <span class="wl-counter__val" data-wl-counter-val>1</span>
+              <button type="button" class="wl-counter__btn" data-wl-counter-plus aria-label="Increase bathrooms">+</button>
+            </div>
+            <input type="hidden" name="listing[bathrooms]" value="1" />
+          </div>
+        </div>
+      </div>
+
+      <div class="wl-form-actions">
+        <a href="/listings" class="wl-btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">Cancel</a>
+        <button type="submit" class="wl-btn-primary" style="width:auto;padding:12px 28px;"><i class="fa-solid fa-circle-check"></i> Publish listing</button>
+      </div>
     </form>
-</body>
-</div>
+  </div>
 </div>

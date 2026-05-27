@@ -1,117 +1,221 @@
 <% layout("layouts/boilerplate") %>
 
-<body>
-    <div class="row mt-3">
-        <div class="col-8 offset-3">      
-            <h3><%= listing.title %></h3>
-         </div>
+<% 
+  const amenities = ["WiFi", "Kitchen", "Free parking", "Air conditioning", "Beach access", "Smoke alarm"];
+  const canBook = currUser && listing.owner && !listing.owner._id.equals(currUser._id);
+%>
 
-     <div class="card col-6 offset-3 show-card listing-card">
-         <img src="<%= listing.image.url%>" class="card-img-top show-img" alt="listing_image">
+<div class="wl-show-header">
+  <h1 class="wl-show-title"><%= listing.title %></h1>
+  <div class="wl-show-actions">
+    <button
+      type="button"
+      class="wl-btn-ghost wl-save-btn<%= isSaved ? ' is-saved' : '' %>"
+      id="saveListing"
+      data-listing-id="<%= listing._id %>"
+      data-saved="<%= isSaved ? 'true' : 'false' %>"
+      data-login-url="/login"
+      aria-label="<%= isSaved ? 'Unsave listing' : 'Save listing' %>"
+    >
+      <i class="<%= isSaved ? 'fa-solid fa-heart' : 'fa-regular fa-heart' %>" style="<%= isSaved ? 'color:#ff385c;' : '' %>"></i>
+      <span><%= isSaved ? 'Saved' : 'Save' %></span>
+    </button>
+    <button type="button" class="wl-btn-ghost"><i class="fa-solid fa-arrow-up-from-bracket"></i> Share</button>
+  </div>
+</div>
 
-         <div class="card-body">
-             <p class="card-text">Owned by <i><%= listing.owner.username %></i></p>
+<div class="wl-show-meta">
+  <% if (reviewCount > 0) { %>
+  <span><i class="fa-solid fa-star wl-star" aria-hidden="true"></i> <strong><%= (Math.round(avgRating * 10) / 10) %></strong> (<%= reviewCount %> reviews)</span>
+  <% } else { %>
+  <span>New listing</span>
+  <% } %>
+  <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= listing.location %>, <%= listing.country %></span>
+</div>
 
-                 <p class="card-text"><%= listing.description %></p>
-                 <p class="card-text">
-                 &#8377;<%= listing.price.toLocaleString("en-IN") %>
-                 </p>
-               <p class="card-text"><%= listing.location %></p>
-                <p class="card-text"><%= listing.country %></p>
-             </p>
-         </div>
-     </div>
+<div class="wl-show-layout">
+  <div>
+    <div class="wl-show-hero">
+      <img src="<%= listing.image.url %>" alt="<%= listing.title %>" />
+    </div>
 
-    <br/>
+    <div class="wl-stat-row">
+      <div class="wl-stat">
+        <div><i class="fa-solid fa-user-group" aria-hidden="true"></i></div>
+        <div class="wl-stat__num"><%= listing.guests != null ? listing.guests : 2 %></div>
+        <div class="wl-stat__label">Guests</div>
+      </div>
+      <div class="wl-stat">
+        <div><i class="fa-solid fa-bed" aria-hidden="true"></i></div>
+        <div class="wl-stat__num"><%= listing.bedrooms != null ? listing.bedrooms : 1 %></div>
+        <div class="wl-stat__label">Bedrooms</div>
+      </div>
+      <div class="wl-stat">
+        <div><i class="fa-solid fa-bath" aria-hidden="true"></i></div>
+        <div class="wl-stat__num"><%= listing.bathrooms != null ? listing.bathrooms : 1 %></div>
+        <div class="wl-stat__label">Bathrooms</div>
+      </div>
+    </div>
 
-     <% if(currUser && listing.owner._id.equals(currUser._id)) { %>
-     
-    <div class="btns">
-     <a href="/listings/<%= listing.id %>/edit" class="btn btn-dark col-1 offset-3 edit-btn">Edit</a>
+    <div class="wl-host-card">
+      <span class="wl-avatar" style="width:48px;height:48px;font-size:1.1rem;"><%= (listing.owner && listing.owner.username) ? listing.owner.username.charAt(0).toUpperCase() : "H" %></span>
+      <div>
+        <div style="font-size:0.85rem;color:var(--wl-muted);">Hosted by</div>
+        <div style="font-weight:700;">@<%= listing.owner ? listing.owner.username : "host" %></div>
+      </div>
+    </div>
 
-    <form method="POST" action="/listings/<%=listing._id%>?_method=DELETE">
-        <button class="btn btn-dark offset-5">Delete</button>
+    <h2 class="wl-section-title">About this place</h2>
+    <p class="wl-body-text"><%= listing.description %></p>
+
+    <h2 class="wl-section-title">What this place offers</h2>
+    <div class="wl-amenity-grid">
+      <% for (const a of amenities) { %>
+      <div class="wl-amenity"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> <%= a %></div>
+      <% } %>
+    </div>
+
+    <% if (currUser && listing.owner && listing.owner._id.equals(currUser._id)) { %>
+    <div class="wl-owner-actions">
+      <a class="wl-btn-primary" style="width:auto;padding:10px 20px;" href="/listings/<%= listing._id %>/edit">Edit listing</a>
+      <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" data-confirm-delete data-confirm-text="This listing and all associated data will be removed permanently.">
+        <button type="submit" class="wl-btn-secondary" style="border-color:#b91c1c;color:#b91c1c;">Delete</button>
+      </form>
+    </div>
+    <% } %>
+  </div>
+
+  <aside class="wl-book-card">
+    <div class="wl-book-card__price">&#8377;<%= listing.price.toLocaleString("en-IN") %> <span style="font-weight:500;font-size:1rem;">/ night</span></div>
+    <div class="wl-book-card__sub">
+      <% if (reviewCount > 0) { %>
+      <i class="fa-solid fa-star" aria-hidden="true"></i> <%= (Math.round(avgRating * 10) / 10) %> · <%= reviewCount %> reviews
+      <% } else { %>
+      <span>No reviews yet</span>
+      <% } %>
+    </div>
+
+    <% if (canBook) { %>
+    <form
+      method="GET"
+      action="/listings/<%= listing._id %>/confirm-booking"
+      data-wl-booking-form
+      data-price="<%= listing.price %>"
+      data-max-guests="<%= listing.guests || 8 %>"
+    >
+      <div class="wl-book-fields">
+        <div class="wl-book-row">
+          <div class="wl-book-field">
+            <label for="checkIn">CHECK-IN</label>
+            <input id="checkIn" name="checkIn" type="date" required />
+          </div>
+          <div class="wl-book-field" style="border-left:1px solid var(--wl-border);">
+            <label for="checkOut">CHECKOUT</label>
+            <input id="checkOut" name="checkOut" type="date" required />
+          </div>
+        </div>
+        <div class="wl-book-field wl-book-field--full">
+          <label for="guests">GUESTS</label>
+          <select id="guests" name="guests" required>
+            <% const maxG = listing.guests || 8; for (let g = 1; g <= maxG; g++) { %>
+            <option value="<%= g %>"><%= g === 1 ? "1 guest" : g + " guests" %></option>
+            <% } %>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="wl-btn-primary wl-mt-2">Reserve now</button>
     </form>
+    <% } else if (!currUser) { %>
+    <p class="wl-book-note"><a href="/login">Log in</a> to reserve this place.</p>
+    <% } else { %>
+    <p class="wl-book-note">This is your listing.</p>
+    <% } %>
+
+    <p class="wl-book-note">You won&apos;t be charged yet</p>
+
+    <div class="wl-price-lines">
+      <div class="wl-price-lines__row"><span>&#8377;<%= listing.price.toLocaleString("en-IN") %> × <span data-wl-nights>1</span> night</span><span data-wl-base>&#8377;<%= listing.price.toLocaleString("en-IN") %></span></div>
+      <div class="wl-price-lines__row"><span>Cleaning fee</span><span data-wl-clean>&#8377;200</span></div>
+      <div class="wl-price-lines__row"><span>Service fee</span><span data-wl-service>&#8377;<%= Math.round(listing.price * 0.12).toLocaleString("en-IN") %></span></div>
+      <div class="wl-price-lines__row"><span>Taxes</span><span data-wl-tax>&#8377;<%= Math.round((listing.price + 200 + Math.round(listing.price * 0.12)) * 0.05).toLocaleString("en-IN") %></span></div>
+      <div class="wl-price-lines__row wl-price-lines__row--total"><span>Total</span><span data-wl-total>&#8377;<%= (listing.price + 200 + Math.round(listing.price * 0.12) + Math.round((listing.price + 200 + Math.round(listing.price * 0.12)) * 0.05)).toLocaleString("en-IN") %></span></div>
     </div>
-   <% } %>
- 
-    <div class="col-8 offset-3 mb-3">
-        
-         <% if(currUser) { %>
-            <hr>
-        <h4>Leave a Review</h4>
-        <form action="/listings/<%= listing.id %>/reviews" method="POST" novalidate class="needs-validation">
+  </aside>
+</div>
 
-         
-    <div class="mb-3 mt-3">
-    <label for="rating" class="form-label">Rating</label>
-    <fieldset class="starability-slot">
-      <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating." />
-      <input type="radio" id="first-rate1" name="review[rating]" value="1" />
-      <label for="first-rate1" title="Terrible">1 star</label>
-      <input type="radio" id="first-rate2" name="review[rating]" value="2" />
-      <label for="first-rate2" title="Not good">2 stars</label>
-      <input type="radio" id="first-rate3" name="review[rating]" value="3" />
-      <label for="first-rate3" title="Average">3 stars</label>
-      <input type="radio" id="first-rate4" name="review[rating]" value="4" />
-      <label for="first-rate4" title="Very good">4 stars</label>
-      <input type="radio" id="first-rate5" name="review[rating]" value="5" />
-      <label for="first-rate5" title="Amazing">5 stars</label>
-    </fieldset>
+<h2 class="wl-section-title" id="map-heading">Where you&apos;ll be</h2>
+<div id="map" class="wl-mb-3"></div>
+
+<h2 class="wl-section-title wl-reviews-header">
+  Reviews
+  <% if (reviewCount > 0) { %>
+  <span class="wl-rating-chip"><i class="fa-solid fa-star" aria-hidden="true"></i> <%= (Math.round(avgRating * 10) / 10) %> · <%= reviewCount %> reviews</span>
+  <% } %>
+</h2>
+
+<% if (listing.reviews && listing.reviews.length) { %>
+<div class="wl-review-grid">
+  <% for (let review of listing.reviews) { %>
+  <article class="wl-review-card">
+    <div class="wl-review-card__head">
+      <span class="wl-avatar"><%= review.author && review.author.username ? review.author.username.charAt(0).toUpperCase() : "?" %></span>
+      <div class="wl-review-card__meta">
+        <p class="wl-review-card__user">@<%= review.author ? review.author.username : "user" %></p>
+        <p class="wl-review-card__date"><%= review.createdAt ? new Date(review.createdAt).toLocaleString("en-IN", { month: "long", year: "numeric" }) : "" %></p>
+      </div>
     </div>
-            <div class="mb-3 mt-3">
-                <label for="comment" class="form-label">Comments</label> <br>
-                <textarea name="review[comment]"
-                          id="comment"
-                          cols="30"
-                          rows="5"
-                          class="form-control"
-                          required></textarea>
-                <div class="invalid-feedback">Please add some comments for review</div>
-            </div>
-            <button class="btn btn-outline-dark">Submit</button>
-        </form>
-        <hr>
-        <% } %>
-        
-        <% if(listing.reviews.length > 0) { %>
-        <div class="row">
-            <p><b>All Review</b></p>
-            <% for(review of listing.reviews){ %>
-                  <div class="card col-5 ms-3 mb-3">
-                    <div class="card-body">
-                        <h5 class="card-title">@<%= review.author.username %></h5>
-                        <p class="starability-result card-text" data-rating="<%= review.rating %>" ></p>
-                        <p class="card-text"><%= review.comment %></p>
-                        <!-- <p class="card-text"><%= review.rating %> stars</p> -->
-                        
-                    <form class="mb-3" method="POST"
-                    action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
-                        <button class="btn btn-sm btn-dark">Delete</button>
-                    </form>
-                    </div>
-                </div>  
-           <% } %>
-           </div>
-           <% } %>
-        </div>
-        <div class="col-6 offset-3 mb-3">
-            <h3>Where you'll be</h3>
-            <div id="map"></div>
-        </div>
-        
+    <p class="starability-result" data-rating="<%= review.rating %>" style="margin-bottom:8px;"></p>
+    <p class="wl-mb-0" style="color:var(--wl-text);line-height:1.5;"><%= review.comment %></p>
+    <% if (currUser && review.author && review.author._id.equals(currUser._id)) { %>
+    <form class="wl-mt-2" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+      <button type="submit" class="wl-btn-secondary" style="font-size:0.8rem;padding:6px 12px;">Delete</button>
+    </form>
+    <% } %>
+  </article>
+  <% } %>
+</div>
+<% } %>
+
+<% if (currUser) { %>
+<div class="wl-review-form">
+  <h3 class="wl-section-title" style="font-size:1.15rem;">Leave a review</h3>
+  <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation">
+    <div class="wl-mb-3">
+      <label class="wl-label" for="rating">Rating</label>
+      <fieldset class="starability-slot">
+        <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating." />
+        <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+        <label for="first-rate1" title="Terrible">1 star</label>
+        <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+        <label for="first-rate2" title="Not good">2 stars</label>
+        <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+        <label for="first-rate3" title="Average">3 stars</label>
+        <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+        <label for="first-rate4" title="Very good">4 stars</label>
+        <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+        <label for="first-rate5" title="Amazing">5 stars</label>
+      </fieldset>
     </div>
+    <div class="wl-mb-3">
+      <label class="wl-label" for="comment">Comment</label>
+      <textarea name="review[comment]" id="comment" class="wl-textarea" rows="4" placeholder="Share your experience..." required></textarea>
+      <div class="invalid-feedback">Please add a comment.</div>
+    </div>
+    <button type="submit" class="wl-btn-primary" style="width:auto;"><i class="fa-solid fa-paper-plane"></i> Submit review</button>
+  </form>
+</div>
+<% } %>
 
+<div class="wl-panel wl-panel--shadow" style="max-width:420px;margin-bottom:48px;">
+  <p class="wl-mb-0" style="font-weight:600;">Have questions? Contact the host</p>
+  <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+    <button type="button" class="wl-btn-secondary">Message</button>
+  </div>
+</div>
 
-
-</body>
 <script>
-    const mapToken = "<%= process.env.MAP_TOKEN %>";
- 
-    const listing = <%- JSON.stringify(listing) %>;
+  const mapToken = "<%= process.env.MAP_TOKEN %>";
+  const listing = <%- JSON.stringify(mapListing) %>;
 </script>
 <script src="/js/map.js"></script>
-<script src="/js/script.js"></script>
-
-
-
+<script src="/js/listing-booking.js"></script>

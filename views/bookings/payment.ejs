@@ -1,0 +1,98 @@
+<% layout("layouts/boilerplate") %>
+
+<a class="wl-back-link" href="/listings/<%= listing._id %>"><i class="fa-solid fa-chevron-left"></i> Back to listing</a>
+<h1 class="wl-page-title">Payment</h1>
+<p class="wl-ssl"><i class="fa-solid fa-lock"></i> Secured by 256-bit SSL encryption</p>
+
+<div class="wl-checkout-grid">
+  <div class="wl-panel" data-wl-pay-tabs>
+    <h2 class="wl-section-title" style="font-size:1.1rem;">Payment method</h2>
+
+    <div class="wl-pay-tabs">
+      <label class="wl-pay-tab is-active" data-tab="card">
+        <input type="radio" name="paymentTab" checked />
+        <i class="fa-regular fa-credit-card"></i> Card
+      </label>
+      <label class="wl-pay-tab" data-tab="upi">
+        <input type="radio" name="paymentTab" />
+        <i class="fa-solid fa-mobile-screen"></i> UPI
+      </label>
+      <label class="wl-pay-tab" data-tab="netbanking">
+        <input type="radio" name="paymentTab" />
+        <i class="fa-solid fa-building-columns"></i> Net Banking
+      </label>
+    </div>
+
+    <form method="POST" action="/bookings/<%= booking._id %>/payment">
+      <input type="hidden" name="paymentMethod" id="wlPaymentMethodField" value="card" />
+
+      <div data-wl-pay-panel data-panel="card">
+        <div class="wl-mb-3">
+          <label class="wl-label" for="cardNumber">Card number</label>
+          <input class="wl-input" id="cardNumber" name="cardNumber" placeholder="4242 4242 4242 4242" autocomplete="cc-number" />
+        </div>
+        <div class="wl-mb-3">
+          <label class="wl-label" for="cardName">Cardholder name</label>
+          <input class="wl-input" id="cardName" name="cardName" placeholder="Name on card" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;" class="wl-mb-3">
+          <div>
+            <label class="wl-label" for="expiry">Expiry</label>
+            <input class="wl-input" id="expiry" name="expiry" placeholder="MM/YY" />
+          </div>
+          <div>
+            <label class="wl-label" for="cvv">CVV</label>
+            <input class="wl-input" id="cvv" name="cvv" placeholder="123" />
+          </div>
+        </div>
+        <p style="font-size:0.8rem;color:var(--wl-muted);">Demo checkout: details are not stored. Submitting confirms your booking.</p>
+      </div>
+
+      <div data-wl-pay-panel data-panel="upi" hidden>
+        <div class="wl-mb-3">
+          <label class="wl-label" for="upiId">UPI ID</label>
+          <input class="wl-input" id="upiId" name="upiId" placeholder="yourname@upi" />
+        </div>
+        <p style="font-size:0.85rem;color:var(--wl-muted);">Supports PhonePe, Google Pay, Paytm, BHIM</p>
+        <div style="margin-top:16px;padding:20px;background:#f7f7f7;border-radius:12px;text-align:center;">
+          <div style="width:120px;height:120px;margin:0 auto 12px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--wl-muted);">
+            <i class="fa-solid fa-qrcode fa-2x"></i>
+          </div>
+          <span style="font-size:0.85rem;color:var(--wl-muted);">Or scan QR code with your UPI app</span>
+        </div>
+      </div>
+
+      <div data-wl-pay-panel data-panel="netbanking" hidden>
+        <label class="wl-label">Select your bank</label>
+        <div class="wl-bank-grid">
+          <% ["HDFC Bank","ICICI Bank","SBI","Axis Bank","Kotak","Other"].forEach(function(b, i) { %>
+          <label class="wl-bank-opt">
+            <input type="radio" name="bank" value="<%= b %>" <%= i === 0 ? 'checked' : '' %> />
+            <span><%= b %></span>
+          </label>
+          <% }); %>
+        </div>
+      </div>
+
+      <button type="submit" class="wl-btn-primary wl-mt-2" style="margin-top:24px;">
+        <i class="fa-solid fa-lock"></i> Pay &#8377;<%= totals.totalAmount.toLocaleString("en-IN") %>
+      </button>
+    </form>
+  </div>
+
+  <aside class="wl-panel wl-panel--shadow">
+    <div class="wl-summary-img">
+      <img src="<%= listing.image.url %>" alt="" />
+      <h3><%= listing.title %></h3>
+    </div>
+    <div style="padding:16px 0 0;display:flex;justify-content:space-between;align-items:flex-end;">
+      <span style="color:var(--wl-muted);font-size:0.9rem;">Total amount</span>
+      <span style="font-size:1.5rem;font-weight:700;">&#8377;<%= totals.totalAmount.toLocaleString("en-IN") %></span>
+    </div>
+    <div class="wl-trust-box">
+      <div class="wl-trust-box__row"><span>🔒</span><span>Secure SSL payment</span></div>
+      <div class="wl-trust-box__row"><span>💰</span><span>Instant refund on cancel</span></div>
+      <div class="wl-trust-box__row"><span>🛡️</span><span>Buyer protection</span></div>
+    </div>
+  </aside>
+</div>

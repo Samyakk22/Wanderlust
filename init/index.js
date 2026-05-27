@@ -18,7 +18,14 @@ async function main(){
 
 const initDB = async () => {
     await Listing.deleteMany({});
-    initData.data = initData.data.map((obj) => ({ ...obj, owner: "69b2b82d8c2565ad08ffcbd6"}));
+    initData.data = initData.data.map((obj) => ({
+        ...obj,
+        owner: "69b2b82d8c2565ad08ffcbd6",
+        category: obj.category || "Trending",
+        guests: obj.guests != null ? obj.guests : 4,
+        bedrooms: obj.bedrooms != null ? obj.bedrooms : 2,
+        bathrooms: obj.bathrooms != null ? obj.bathrooms : 1,
+    }));
     await Listing.insertMany(initData.data);
     console.log("data was initialized");
 };

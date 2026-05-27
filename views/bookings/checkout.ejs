@@ -1,0 +1,84 @@
+<% layout("layouts/boilerplate") %>
+
+<a class="wl-back-link" href="/listings/<%= listing._id %>"><i class="fa-solid fa-chevron-left"></i> Back to listing</a>
+<h1 class="wl-page-title">Confirm your booking</h1>
+
+<div class="wl-checkout-grid">
+  <div>
+    <div class="wl-panel wl-mb-3">
+      <h2 class="wl-section-title" style="font-size:1.1rem;display:flex;align-items:center;gap:10px;">
+        <i class="fa-solid fa-calendar-days" style="color:var(--wl-brand);"></i> Your trip details
+      </h2>
+      <% if (needsDates) { %>
+      <p style="margin-top:12px;font-size:0.9rem;color:var(--wl-muted);">Choose your check-in, check-out, and guests, then update preview.</p>
+      <% } %>
+      <% if (dateError) { %>
+      <div class="wl-alert wl-alert--err" style="margin-top:12px;"><%= dateError %></div>
+      <% } %>
+      <form method="GET" action="/listings/<%= listing._id %>/confirm-booking" class="needs-validation" novalidate>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;">
+          <div>
+            <label class="wl-label" for="checkIn">Check-in</label>
+            <input class="wl-input" id="checkIn" name="checkIn" type="date" value="<%= checkIn %>" required />
+          </div>
+          <div>
+            <label class="wl-label" for="checkOut">Check-out</label>
+            <input class="wl-input" id="checkOut" name="checkOut" type="date" value="<%= checkOut %>" required />
+          </div>
+        </div>
+        <div class="wl-mb-3" style="margin-top:16px;">
+          <label class="wl-label" for="guests">Guests</label>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <% const maxG = listing.guests || 8; %>
+            <button type="button" class="wl-counter__btn" onclick="var i=document.getElementById('guestsInput'); i.value=Math.max(1,parseInt(i.value,10)-1);">−</button>
+            <input type="number" id="guestsInput" name="guests" class="wl-input" style="max-width:80px;text-align:center;" min="1" max="<%= maxG %>" value="<%= guests %>" />
+            <button type="button" class="wl-counter__btn" onclick="var i=document.getElementById('guestsInput'); i.value=Math.min(<%= maxG %>,parseInt(i.value,10)+1);">+</button>
+            <span style="color:var(--wl-muted);">guest(s)</span>
+          </div>
+        </div>
+        <button type="submit" class="wl-btn-secondary" style="margin-top:8px;">Update preview</button>
+      </form>
+
+      <% if (pricing && !dateError) { %>
+      <form method="POST" action="/listings/<%= listing._id %>/bookings" style="margin-top:24px;">
+        <input type="hidden" name="checkIn" value="<%= checkIn %>" />
+        <input type="hidden" name="checkOut" value="<%= checkOut %>" />
+        <input type="hidden" name="guests" value="<%= guests %>" />
+        <button type="submit" class="wl-btn-primary">Confirm and pay</button>
+        <p style="font-size:0.8rem;color:var(--wl-muted);margin-top:10px;display:flex;align-items:center;gap:6px;">
+          <i class="fa-solid fa-lock"></i> Your payment is secured and encrypted
+        </p>
+      </form>
+      <% } %>
+    </div>
+
+    <div class="wl-panel" style="background:#fff5f5;border-color:#fecaca;">
+      <h3 style="margin:0 0 8px;display:flex;align-items:center;gap:8px;font-size:1rem;">
+        <i class="fa-solid fa-shield-halved" style="color:var(--wl-brand);"></i> Free cancellation for 48 hours
+      </h3>
+      <p style="margin:0;color:var(--wl-muted);font-size:0.9rem;line-height:1.5;">Cancel before check-in for a full refund on the room portion of your stay. Service fees may still apply.</p>
+    </div>
+  </div>
+
+  <aside class="wl-panel wl-panel--shadow">
+    <div style="display:flex;gap:14px;margin-bottom:16px;">
+      <img src="<%= listing.image.url %>" alt="" style="width:96px;height:96px;border-radius:12px;object-fit:cover;" />
+      <div>
+        <h3 style="margin:0 0 6px;font-size:1rem;"><%= listing.title %></h3>
+        <p style="margin:0;font-size:0.85rem;color:var(--wl-muted);"><%= listing.location %>, <%= listing.country %></p>
+      </div>
+    </div>
+    <% if (pricing && !dateError) { %>
+    <h4 style="margin:0 0 12px;font-size:1rem;">Price details</h4>
+    <div class="wl-price-lines" style="border-top:none;padding-top:0;">
+      <div class="wl-price-lines__row"><span>&#8377;<%= listing.price.toLocaleString("en-IN") %> × <%= pricing.nights %> night<%= pricing.nights > 1 ? 's' : '' %></span><span>&#8377;<%= pricing.baseAmount.toLocaleString("en-IN") %></span></div>
+      <div class="wl-price-lines__row"><span>Cleaning fee</span><span>&#8377;<%= pricing.cleaningFee.toLocaleString("en-IN") %></span></div>
+      <div class="wl-price-lines__row"><span>Service fee (12%)</span><span>&#8377;<%= pricing.serviceFee.toLocaleString("en-IN") %></span></div>
+      <div class="wl-price-lines__row"><span>Taxes (5%)</span><span>&#8377;<%= pricing.taxes.toLocaleString("en-IN") %></span></div>
+      <div class="wl-price-lines__row wl-price-lines__row--total"><span>Total (INR)</span><span>&#8377;<%= pricing.totalAmount.toLocaleString("en-IN") %></span></div>
+    </div>
+    <% } else { %>
+    <p style="color:var(--wl-muted);font-size:0.9rem;">Select valid dates to see pricing.</p>
+    <% } %>
+  </aside>
+</div>

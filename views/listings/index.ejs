@@ -1,134 +1,118 @@
 <% layout("layouts/boilerplate") %>
 
-    <style>
-        #filters{
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .filter{
-            text-align: center;
-            margin-right: 2rem;
-            margin-top: 2rem;
-            opacity: 0.7;
-        }
-
-        .filter:hover{
-            opacity: 1;
-            cursor: pointer;
-        }
-
-        .filter p{
-            font-size: 0.9rem;
-        }
-
-        .tax-info{
-            display: none;
-        }
-
-        .tax-toggle{
-            border: 1px solid black;
-            border-radius: 1rem;
-            height: 3.2rem;
-            padding: 1rem;
-            margin-top: 1rem;
-            margin-left: 5rem;
-            display: flex;
-            align-items: center;
-        }
-    </style>
-
-    <div id="filters">
-        <div class="filter">
-            <div><i class="fa-solid fa-fire"></i></div>
-            <p>Trending</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-bed"></i></div>
-            <p>Rooms</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-mountain-city"></i></div>
-            <p>Iconic Cities</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-mountain"></i></div>
-            <p>Mountains</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-brands fa-fort-awesome"></i></div>
-            <p>Castles</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-person-swimming"></i></div>
-            <p>Amazing Pools</p>
-        </div>
-         <div class="filter">
-            <div><i class="fa-solid fa-campground"></i></div>
-            <p>Camping</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-cow"></i></div>
-            <p>Farms</p>
-        </div>
-        <div class="filter">
-            <div><i class="fa-solid fa-snowflake"></i></div>
-            <p>Arctic</p>
-        </div>
-         <div class="filter">
-            <div><i class="fa-solid fa-house-flood-water"></i></div>
-            <p>Beach</p>
-        </div>
-
-         <div class="filter">
-            <div><i class="fa-solid fa-sailboat"></i></i></div>
-            <p>Boats</p>
-        </div>
-
-        <div class="tax-toggle">
-            <div class="form-check-reverse form-switch">
-            <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
-            <label class="form-check-label" for="switchCheckDefault">Display total after taxes </label>
-        </div>
-        </div>
-    </div>
-
-<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
-<% for(let listing of allListings){ %>
-    <a href="/listings/<%= listing._id %>" class="listing-link">
-<div class="card col listing-card" >
-  <img 
-  src="<%= listing.image.url %>"
-   class="card-img-top" alt="listing_image" 
-   style="height: 20rem"
-   />
-   <div class="card-img-overlay"></div>
-  <div class="card-body">
-    <p class="card-text">
-        <b><%= listing.title %></b> <br/>
-       &#8377; <%= listing.price.toLocaleString("en-IN") %> / night
-       <i class="tax-info"> &nbsp; &nbsp;+18% GST</i>
+<section class="wl-home-hero">
+  <div class="wl-home-hero__text">
+    <h1 class="wl-home-hero__title">Discover your next stay</h1>
+    <p class="wl-home-hero__sub">
+      <% if (isFiltered) { %>
+        Showing <strong><%= totalCount %></strong> stay<%= totalCount === 1 ? '' : 's' %>
+        <% if (category) { %> in <strong><%= category %></strong><% } %>
+        <% if (q) { %> matching "<%= q %>"<% } %>
+      <% } else { %>
+        Explore unique homes and experiences around the world.
+      <% } %>
     </p>
+    <% if (isFiltered) { %>
+    <a href="/listings" class="wl-home-hero__clear">Clear filters</a>
+    <% } %>
+  </div>
+</section>
+
+<div class="wl-filters" role="tablist" aria-label="Listing categories">
+  <% categoryFilters.forEach(function (f) { %>
+  <a
+    class="wl-filter <%= category === f.key ? 'is-active' : '' %>"
+    href="<%= f.href %>"
+    role="tab"
+    aria-selected="<%= category === f.key ? 'true' : 'false' %>"
+  >
+    <i class="<%= f.icon %>" aria-hidden="true"></i>
+    <span><%= f.key %></span>
+  </a>
+  <% }); %>
+
+  <div class="wl-tax">
+    <div class="form-check form-switch m-0">
+      <input class="form-check-input" type="checkbox" role="switch" id="wlTaxSwitch" />
+      <label class="form-check-label" for="wlTaxSwitch">Display total after taxes</label>
+    </div>
   </div>
 </div>
- </a>
- <% } %>
- </div>
 
- <script>
-    let taxSwitch = document.getElementById("switchCheckDefault");
-    taxSwitch.addEventListener("click", function(){
-        let taxInfo = document.getElementsByClassName("tax-info");
-        for(let info of taxInfo){
-            if(info.style.display != "inline"){
-                info.style.display = "inline";
-            } else {
-                info.style.display = "none";
-            }
-        }
+<% if (!allListings.length) { %>
+  <div class="wl-empty-state">
+    <div class="wl-empty-state__icon" aria-hidden="true"><i class="fa-solid fa-house-circle-xmark"></i></div>
+    <h2 class="wl-empty-state__title">No listings found</h2>
+    <p class="wl-empty-state__text">
+      <% if (isFiltered) { %>
+        We could not find stays for this filter. Try another category or clear filters to browse all homes.
+      <% } else { %>
+        There are no listings available right now. Check back soon or create the first one.
+      <% } %>
+    </p>
+    <div class="wl-empty-state__actions">
+      <a href="/listings" class="wl-btn-secondary">Browse all homes</a>
+      <% if (currUser) { %>
+      <a href="/listings/new" class="wl-btn-primary" style="width:auto;text-decoration:none;">Create a listing</a>
+      <% } %>
+    </div>
+  </div>
+<% } else { %>
+<div class="wl-grid">
+  <% allListings.forEach(function (listing, index) { 
+       const rid = listing._id;
+       const avg = listing.avgRating != null ? Math.round(listing.avgRating * 10) / 10 : null;
+       const rc = listing.reviewCount || 0;
+       const cat = listing.category || "Trending";
+       const imgUrl = listing.image && listing.image.url ? listing.image.url : '';
+  %>
+  <a href="/listings/<%= rid %>" class="wl-card-link" style="--wl-stagger: <%= index %>">
+    <article class="wl-card">
+      <div class="wl-card__img-wrap">
+        <img class="wl-card__img" src="<%= imgUrl %>" alt="<%= listing.title %>" loading="lazy" />
+        <div class="wl-card__img-overlay" aria-hidden="true"></div>
+        <% if (avg != null) { %>
+        <span class="wl-card__rating"><i class="fa-solid fa-star" aria-hidden="true"></i> <%= avg %></span>
+        <% } %>
+        <button type="button" class="wl-card__fav" aria-label="Save listing" onclick="event.preventDefault(); event.stopPropagation();">
+          <i class="fa-regular fa-heart"></i>
+        </button>
+      </div>
+      <div class="wl-card__body">
+        <span class="wl-card__tag"><%= cat %></span>
+        <h2 class="wl-card__title"><%= listing.title %></h2>
+        <p class="wl-card__loc">
+          <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+          <span><%= listing.location %>, <%= listing.country %></span>
+        </p>
+        <div class="wl-card__price-row">
+          <p class="wl-card__price">
+            <strong>&#8377;<%= listing.price.toLocaleString("en-IN") %></strong>
+            <span class="wl-card__price-unit"> / night</span>
+            <% if (listing.originalPrice && listing.originalPrice > listing.price) { %>
+            <span class="wl-card__price-strike">&#8377;<%= listing.originalPrice.toLocaleString("en-IN") %></span>
+            <% } %>
+          </p>
+          <span class="wl-tax-info">+18% GST</span>
+        </div>
+        <% if (rc > 0) { %>
+        <p class="wl-card__reviews"><%= rc %> review<%= rc === 1 ? '' : 's' %></p>
+        <% } %>
+      </div>
+    </article>
+  </a>
+  <% }); %>
+</div>
+<% } %>
+
+<script>
+  (function () {
+    var sw = document.getElementById("wlTaxSwitch");
+    if (!sw) return;
+    sw.addEventListener("change", function () {
+      document.querySelectorAll(".wl-tax-info").forEach(function (el) {
+        el.classList.toggle("is-visible", sw.checked);
+      });
     });
- </script>
-
-
-
+  })();
+</script>

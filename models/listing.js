@@ -22,8 +22,16 @@ const listingSchema = new Schema({
         },
     },
     price: Number,
+    originalPrice: { type: Number, default: null },
     location: String,
     country: String,
+    category: {
+      type: String,
+      default: "Trending",
+    },
+    guests: { type: Number, default: 2, min: 1 },
+    bedrooms: { type: Number, default: 1, min: 1 },
+    bathrooms: { type: Number, default: 1, min: 1 },
     reviews: [
         {
             type: Schema.Types.ObjectId,

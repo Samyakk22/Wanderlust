@@ -1,63 +1,53 @@
-<style>
-  .search-btn{
-    background-color: #fe424d;
-      color: white;
-      border-radius: 25px;
-      padding: 0 1rem 0 1rem;
-  }
+<header class="wl-nav">
+  <div class="wl-nav__inner">
+    <a class="wl-logo" href="/listings">
+      <span class="wl-logo__icon" aria-hidden="true"><i class="fa-solid fa-compass"></i></span>
+      <span>wanderlust</span>
+    </a>
 
-  .search-btn:hover{
-    background-color: #fe424d;
-      color: white;
-  }
+    <div class="wl-search">
+      <form class="wl-search__form" method="GET" action="/listings" role="search">
+        <input
+          class="wl-search__input"
+          type="search"
+          name="q"
+          placeholder="Search destinations..."
+          value="<%= q %>"
+          autocomplete="off"
+        />
+        <button class="wl-search__btn" type="submit">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          Search
+        </button>
+      </form>
+    </div>
 
-  .search-btn i{
-    display: inline;
-    margin-right: 0.5rem;
-  }
-
-  .search-inp{
-    border-radius: 25px;
-    padding: 0.5rem 3rem 0.5rem 3rem;
-    font-size: 1rem;
-    
-  }
-</style>
-
-
-<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="/listings"><i class="fa-solid fa-compass"></i></a>
-    <button class="navbar-toggler"
-     type="button" data-bs-toggle="collapse" 
-     data-bs-target="#navbarNavAltMarkup">
-
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-      <div class="navbar-nav">
-        <a class="nav-link" href="/listings">Explore</a>
-      </div>
-
-      <div class="navbar-nav ms-auto">
-          <form class="d-flex" role="search">
-          <input class="form-control me-2 search-inp" type="search" placeholder="Search destinations"/>
-          <button class="btn search-btn" type="submit">
-          <i class="fa-solid fa-magnifying-glass"></i>Search</button>
-          </form>
-      </div>
-
-      <div class="navbar-nav ms-auto">
-        <a class="nav-link" href="/listings/new">Become a host</a>
-        <!-- <i class="fa-solid fa-house-chimney-window"></i> -->
-        <% if(!currUser) { %>
-        <a class="nav-link" href="/signup"><b>Sign up</b></a>
-        <a class="nav-link" href="/login"><b>Log in</b></a>
-        <% } %>
-        <% if(currUser) { %>  
-        <a class="nav-link" href="/logout"><b>Log out</b></a>
-        <% } %>
-      </div>
+    <div class="wl-nav__actions">
+      <% if(currUser) { %>
+        <a class="wl-link" href="/listings/new">Become a host</a>
+        <div class="wl-user-menu" data-wl-dropdown>
+          <button type="button" class="wl-user-menu__trigger" aria-expanded="false" aria-haspopup="true" data-wl-dropdown-trigger>
+            <span class="wl-user-menu__bars" aria-hidden="true"><i class="fa-solid fa-bars"></i></span>
+            <span class="wl-avatar" aria-hidden="true"><%= (currUser.username || 'U').charAt(0).toUpperCase() %></span>
+          </button>
+          <div class="wl-dropdown" data-wl-dropdown-panel>
+            <div class="wl-dropdown__section">
+              <div class="wl-dropdown__user">@<%= currUser.username %></div>
+              <div class="wl-dropdown__email"><%= currUser.email %></div>
+            </div>
+            <div class="wl-dropdown__section" style="padding: 0;">
+              <a class="wl-dropdown__item" href="/listings/new"><i class="fa-solid fa-plus"></i> New listing</a>
+            </div>
+            <div class="wl-dropdown__section" style="padding: 0;">
+              <a class="wl-dropdown__item wl-dropdown__item--danger" href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Log out</a>
+            </div>
+          </div>
+        </div>
+      <% } else { %>
+        <a class="wl-link" href="/listings/new">Become a host</a>
+        <a class="wl-link" href="/signup">Sign up</a>
+        <a class="wl-link" href="/login"><b>Log in</b></a>
+      <% } %>
     </div>
   </div>
-</nav>  
+</header>

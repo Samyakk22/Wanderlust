@@ -1,26 +1,244 @@
-<% layout("layouts/boilerplate") %>
+<% layout("layouts/boilerplate-auth") %>
 
-<div class="row mt-3">
-    <h1 class="col-6 offset-3">SignUp on WanderLust</h1>
-    <div class="col-8 offset-3">
-        <form action="/signup" method="POST" class="needs-validation" novalidate>
-        <div class="mb-3">
-        <label for="username" class="form-label">Username</label>
-        <input name="username" id="username" type="text"  class="form-control" required/>
-        <div class="valid-feedback">looks good!</div>
-        </div>
-
-        <div class="mb-3">
-        <label for="email" class="form-label">Email</label>
-        <input name="email" id="email" type="email"  class="form-control" required/>
-
-        </div>
-
-        <div class="mb-3">
-        <label for="password" class="form-label">Password</label>
-        <input name="password" id="password" type="password"  class="form-control" required/>
-        </div>
-        <button class="btn btn-success">SignUp</button>
-        </form>
+<div class="wl-auth">
+  <div class="wl-auth__hero">
+    <div class="wl-auth__hero-inner">
+      <div class="wl-auth__icon"><i class="fa-solid fa-compass"></i></div>
+      <h1 class="wl-auth__title">Start exploring</h1>
+      <p class="wl-auth__sub">Join thousands of travelers and hosts on Wanderlust.</p>
+      <ul class="wl-feature-list">
+        <li><i class="fa-solid fa-check"></i> Book unique stays worldwide</li>
+        <li><i class="fa-solid fa-check"></i> Host your property easily</li>
+        <li><i class="fa-solid fa-check"></i> Earn from your spare space</li>
+        <li><i class="fa-solid fa-check"></i> 24/7 customer support</li>
+      </ul>
     </div>
+  </div>
+
+  <div class="wl-auth__panel">
+    <a class="wl-auth__brand" href="/listings">
+      <span class="wl-logo__icon" style="width:36px;height:36px;"><i class="fa-solid fa-compass"></i></span>
+      wanderlust
+    </a>
+    <h2 class="wl-auth__form-title">Create account</h2>
+    <p class="wl-auth__switch">Already have an account? <a href="/login">Log in</a></p>
+
+    <!-- Flash error shown here if backend redirects back with an error -->
+    <% if (locals.error && error.length > 0) { %>
+      <div id="signupServerError" style="
+        background:#fff0f0;border:1px solid #fca5a5;color:#b91c1c;
+        border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:0.9rem;
+      ">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <%= error[0] %>
+      </div>
+    <% } %>
+
+    <!-- Custom JS handles all validation — no novalidate, no needs-validation -->
+    <form id="wlSignupForm" action="/signup" method="POST">
+
+      <div class="wl-mb-3">
+        <label class="wl-label" for="username">Username <span class="req">*</span></label>
+        <input
+          class="wl-input"
+          name="username"
+          id="username"
+          type="text"
+          placeholder="Choose a username"
+          autocomplete="username"
+        />
+        <div class="wl-field-error" id="err-username" style="display:none;"></div>
+      </div>
+
+      <div class="wl-mb-3">
+        <label class="wl-label" for="email">Email <span class="req">*</span></label>
+        <input
+          class="wl-input"
+          name="email"
+          id="email"
+          type="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+        />
+        <div class="wl-field-error" id="err-email" style="display:none;"></div>
+      </div>
+
+      <div class="wl-mb-3">
+        <label class="wl-label" for="password">Password <span class="req">*</span></label>
+        <div class="wl-password-wrap">
+          <input
+            class="wl-input"
+            name="password"
+            id="password"
+            type="password"
+            placeholder="Create a password (min 6 chars)"
+            autocomplete="new-password"
+          />
+          <button type="button" class="wl-password-toggle" aria-label="Show password" id="togglePassBtn">
+            <i class="fa-regular fa-eye" id="togglePassIcon"></i>
+          </button>
+        </div>
+        <div class="wl-field-error" id="err-password" style="display:none;"></div>
+      </div>
+
+      <div class="wl-check-row" id="terms-row">
+        <input type="checkbox" id="terms" name="terms" />
+        <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+      </div>
+      <div class="wl-field-error" id="err-terms" style="display:none; padding-left:0; margin-top:-8px; margin-bottom:12px;"></div>
+
+      <button type="submit" id="signupSubmitBtn" class="wl-btn-auth" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;">
+        <span id="signupBtnText">Create account</span>
+        <i class="fa-solid fa-arrow-right" id="signupBtnIcon"></i>
+      </button>
+
+    </form>
+  </div>
 </div>
+
+<style>
+  .wl-field-error {
+    color: #dc2626;
+    font-size: 0.82rem;
+    margin-top: 5px;
+  }
+  .wl-input--error {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 2px rgba(220,38,38,0.12) !important;
+  }
+  #terms-row.terms-error {
+    outline: 2px solid #dc2626;
+    border-radius: 6px;
+    padding: 4px 6px;
+  }
+  #signupSubmitBtn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+</style>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── helpers ── */
+  function showError(inputEl, errEl, msg) {
+    errEl.textContent = msg;
+    errEl.style.display = 'block';
+    if (inputEl) inputEl.classList.add('wl-input--error');
+  }
+
+  function clearError(inputEl, errEl) {
+    errEl.style.display = 'none';
+    errEl.textContent = '';
+    if (inputEl) inputEl.classList.remove('wl-input--error');
+  }
+
+  /* ── elements ── */
+  var form      = document.getElementById('wlSignupForm');
+  var uInput    = document.getElementById('username');
+  var eInput    = document.getElementById('email');
+  var pInput    = document.getElementById('password');
+  var tCheck    = document.getElementById('terms');
+  var tRow      = document.getElementById('terms-row');
+  var uErr      = document.getElementById('err-username');
+  var eErr      = document.getElementById('err-email');
+  var pErr      = document.getElementById('err-password');
+  var tErr      = document.getElementById('err-terms');
+  var submitBtn = document.getElementById('signupSubmitBtn');
+  var btnText   = document.getElementById('signupBtnText');
+  var btnIcon   = document.getElementById('signupBtnIcon');
+  var toggleBtn = document.getElementById('togglePassBtn');
+  var toggleIcon= document.getElementById('togglePassIcon');
+
+  if (!form) return; // not on signup page
+
+  /* ── password visibility toggle ── */
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', function () {
+      var isPass = pInput.type === 'password';
+      pInput.type = isPass ? 'text' : 'password';
+      toggleIcon.className = isPass ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+    });
+  }
+
+  /* ── clear errors on input ── */
+  uInput.addEventListener('input', function () { clearError(uInput, uErr); });
+  eInput.addEventListener('input', function () { clearError(eInput, eErr); });
+  pInput.addEventListener('input', function () { clearError(pInput, pErr); });
+  tCheck.addEventListener('change', function () {
+    clearError(null, tErr);
+    tRow.classList.remove('terms-error');
+  });
+
+  /* ── validate & submit ── */
+  form.addEventListener('submit', function (event) {
+    event.preventDefault(); // always prevent default first; we submit manually if valid
+
+    console.log('[Signup] Submit triggered');
+
+    var valid = true;
+    var username = uInput.value.trim();
+    var email    = eInput.value.trim();
+    var password = pInput.value;
+
+    // username
+    if (!username) {
+      showError(uInput, uErr, 'Username is required.');
+      valid = false;
+    } else if (username.length < 3) {
+      showError(uInput, uErr, 'Username must be at least 3 characters.');
+      valid = false;
+    } else {
+      clearError(uInput, uErr);
+    }
+
+    // email
+    var emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email) {
+      showError(eInput, eErr, 'Email is required.');
+      valid = false;
+    } else if (!emailRx.test(email)) {
+      showError(eInput, eErr, 'Enter a valid email address.');
+      valid = false;
+    } else {
+      clearError(eInput, eErr);
+    }
+
+    // password
+    if (!password) {
+      showError(pInput, pErr, 'Password is required.');
+      valid = false;
+    } else if (password.length < 6) {
+      showError(pInput, pErr, 'Password must be at least 6 characters.');
+      valid = false;
+    } else {
+      clearError(pInput, pErr);
+    }
+
+    // terms
+    if (!tCheck.checked) {
+      tErr.textContent = 'Please agree to the Terms of Service.';
+      tErr.style.display = 'block';
+      tRow.classList.add('terms-error');
+      valid = false;
+    } else {
+      clearError(null, tErr);
+      tRow.classList.remove('terms-error');
+    }
+
+    console.log('[Signup] Validation result: valid =', valid);
+
+    if (!valid) return; // stop here — errors are shown above
+
+    /* ── all good: disable button and submit ── */
+    submitBtn.disabled = true;
+    btnText.textContent = 'Creating account…';
+    if (btnIcon) btnIcon.className = 'fa-solid fa-spinner fa-spin';
+
+    console.log('[Signup] Submitting form to', form.action);
+    form.submit(); // native submit — sends POST /signup with form data
+  });
+
+})();
+</script>
